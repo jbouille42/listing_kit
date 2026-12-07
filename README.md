@@ -13,8 +13,6 @@ déclaratif dans les contrôleurs. Pagination par offset ou par curseur (keyset)
 gem "listing_kit", github: "jbouille42/listing_kit"
 ```
 
-Le dépôt étant privé, Bundler a besoin d'un accès GitHub (clé SSH ou jeton).
-
 ## Démarrage rapide
 
 ```ruby
