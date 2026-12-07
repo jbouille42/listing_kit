@@ -1,5 +1,15 @@
 # frozen_string_literal: true
 
+# Coverage of lib/ (lines and branches); the run fails below the minimums.
+require "simplecov"
+SimpleCov.start do
+  enable_coverage :branch
+  use_merging false # one result per run (database / Rails version), checked on its own
+  add_filter "/test/"
+  minimum_coverage line: 99, branch: 98
+  command_name "#{ENV.fetch("DB", "sqlite")} / Rails #{Gem.loaded_specs["activerecord"]&.version}"
+end
+
 require "logger"
 require "base64"
 require "minitest/autorun"

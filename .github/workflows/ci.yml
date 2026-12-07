@@ -33,6 +33,12 @@ jobs:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
       - run: bundle exec rake test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-${{ github.job }}-ruby${{ matrix.ruby }}-rails${{ matrix.rails }}
+          path: coverage/
+          if-no-files-found: ignore
 
   postgresql:
     name: PostgreSQL / Ruby ${{ matrix.ruby }} / Rails ${{ matrix.rails }}
@@ -70,6 +76,12 @@ jobs:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
       - run: bundle exec rake test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-${{ github.job }}-ruby${{ matrix.ruby }}-rails${{ matrix.rails }}
+          path: coverage/
+          if-no-files-found: ignore
 
   mysql:
     name: MySQL / Ruby ${{ matrix.ruby }} / Rails ${{ matrix.rails }}
@@ -108,6 +120,12 @@ jobs:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
       - run: bundle exec rake test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-${{ github.job }}-ruby${{ matrix.ruby }}-rails${{ matrix.rails }}
+          path: coverage/
+          if-no-files-found: ignore
 
   package:
     name: gem build

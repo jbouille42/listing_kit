@@ -527,7 +527,9 @@ Blueprinter…) est déclaré dans le groupe `development, test` des Gemfiles et
 n'est jamais installé chez les applications qui utilisent la gem.
 
 Les tests tournent sur SQLite (défaut), PostgreSQL et MySQL, les deux derniers
-via Docker :
+via Docker. SimpleCov mesure la couverture de `lib/` (lignes et branches) et
+fait échouer la suite sous 99 % des lignes ou 98 % des branches ; le rapport
+est dans `coverage/index.html` (et en artefact de chaque job de CI) :
 
 ```bash
 docker compose up -d                       # PostgreSQL 18 (5433), MySQL 9 (3307)

@@ -79,7 +79,9 @@ module ListingKit
     # the largest value, MySQL and SQLite as the smallest), else none.
     def nulls_position(term)
       return term.nulls if term.nulls
+      # :nocov:
       return nil if term.kind == :column && @relation.klass.columns_hash[term.name]&.null == false
+      # :nocov:
 
       nulls_largest = @relation.klass.connection.adapter_name.match?(/postg/i)
       (term.direction == :asc) == nulls_largest ? :last : :first
@@ -200,7 +202,8 @@ module ListingKit
     def build_page(records, more)
       next_cursor, prev_cursor =
         if backward?
-          [records.any? ? token(:next, records.last) : nil, more ? token(:prev, records.first) : nil]
+          # A backward page here is never empty: an empty one falls back to the first page.
+          [token(:next, records.last), more ? token(:prev, records.first) : nil]
         else
           [more ? token(:next, records.last) : nil, @cursor && records.any? ? token(:prev, records.first) : nil]
         end

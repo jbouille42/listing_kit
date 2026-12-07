@@ -14,9 +14,11 @@ module ListingKit
 
     private
 
+    # :nocov:
     def build_message
       raise NotImplementedError
     end
+    # :nocov:
   end
 
   class FilterNotAllowedError < Error

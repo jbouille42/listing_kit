@@ -167,9 +167,10 @@ class CursorPaginationTest < Minitest::Test
     bad = [
       "%%%",
       Base64.urlsafe_encode64("not json"),
-      Base64.urlsafe_encode64('{"d":"next","v":[1,2],"o":"id:asc"}'),
-      Base64.urlsafe_encode64('{"d":"sideways","v":[1],"o":"id:asc"}'),
-      Base64.urlsafe_encode64('{"d":"next","v":[null],"o":"id:asc"}'),
+      Base64.urlsafe_encode64('{"d":"next","v":[1,2],"o":"id:asc:"}'),     # wrong number of values
+      Base64.urlsafe_encode64('{"d":"sideways","v":[1],"o":"id:asc:"}'),   # unknown direction
+      Base64.urlsafe_encode64('{"d":"next","v":[null],"o":"id:asc:"}'),    # null for a NOT NULL key
+      Base64.urlsafe_encode64('{"d":"next","v":[1],"o":"id:desc:"}'),      # another sort
       Base64.urlsafe_encode64("[1]")
     ]
     bad.each do |token|
@@ -182,15 +183,15 @@ class CursorPaginationTest < Minitest::Test
   end
 
   def test_malformed_cursor_values_raise_invalid_cursor
-    fp = "created_at:asc,id:asc"
+    fp = "created_at:asc:,id:asc:" # the real fingerprint, so the values themselves are checked
     sorting = [{ name: "created_at" }]
     [[[1, 2], 1], [{ "a" => 1 }, 1], ["2026-01-01", "\xff".dup.force_encoding("BINARY")]].each do |values|
       token = Base64.urlsafe_encode64(JSON.generate({ "d" => "next", "v" => values, "o" => fp }), padding: false) rescue next
       assert_raises(ListingKit::InvalidCursorError, values.inspect) { run_page(CursorController, cursor: token, sorting: sorting) }
     end
-    bad_utf8 = Base64.urlsafe_encode64(%({"d":"next","v":["\xff"],"o":"id:asc"}).b.sub("\\xff", "\xff".b), padding: false)
+    bad_utf8 = Base64.urlsafe_encode64(%({"d":"next","v":["\xff"],"o":"id:asc:"}).b.sub("\\xff", "\xff".b), padding: false)
     assert_raises(ListingKit::InvalidCursorError) { run_page(CursorController, cursor: bad_utf8) }
-    nul = Base64.urlsafe_encode64(JSON.generate({ "d" => "next", "v" => ["a\u0000"], "o" => "id:asc" }), padding: false)
+    nul = Base64.urlsafe_encode64(JSON.generate({ "d" => "next", "v" => ["a\u0000"], "o" => "id:asc:" }), padding: false)
     assert_raises(ListingKit::InvalidCursorError) { run_page(CursorController, cursor: nul) }
   end
 

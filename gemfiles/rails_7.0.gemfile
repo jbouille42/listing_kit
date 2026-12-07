@@ -21,6 +21,7 @@ group :development, :test do
   # Libraries used by the tests directly
   gem "base64"
   gem "rack-test"
+  gem "simplecov", require: false
 
   # Integration tests with authorization and serialization libraries
   gem "alba"
