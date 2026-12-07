@@ -56,6 +56,30 @@ class CursorRowComparisonTest < Minitest::Test
     mysql? ? refute_match(/\) < \(/, sqls.last) : assert_match(/\) < \(/, sqls.last)
   end
 
+  ROW = ->(test) { /\(#{Regexp.escape(test.q("scores.points"))}, #{Regexp.escape(test.q("scores.id"))}\) [<>] \(/ }
+
+  def test_row_comparison_forced_on_every_database
+    ListingKit.config.pagination.cursor.row_comparison = true
+    ids, sqls = walk([{ name: "points" }])
+    assert_equal Score.order(:points, :id).ids, ids
+    assert_match ROW.call(self), sqls.last
+
+    ids, sqls = walk([{ name: "points", direction: "desc" }])
+    assert_equal Score.order(points: :desc, id: :desc).ids, ids
+    assert_match ROW.call(self), sqls.last
+  end
+
+  def test_row_comparison_disabled_on_every_database
+    ListingKit.config.pagination.cursor.row_comparison = false
+    ids, sqls = walk([{ name: "points" }])
+    assert_equal Score.order(:points, :id).ids, ids
+    refute_match ROW.call(self), sqls.last
+  end
+
+  def test_row_comparison_setting_is_validated
+    assert_raises(ArgumentError) { ListingKit.config.pagination.cursor.row_comparison = :sometimes }
+  end
+
   def test_mixed_directions_keep_or_form
     sorting = [{ name: "points" }, { name: "id", direction: "desc" }]
     ids, sqls = walk(sorting)

@@ -285,8 +285,11 @@ utilise une comparaison de tuples (`WHERE (price, id) > (12, 345)`) qu'un index
 sur `(price, id)` sert directement. Sinon — expression `sql:`, colonne
 nullable, directions mélangées, et toujours sur MySQL, qui n'utilise pas
 l'index pour une comparaison de tuples — la gem développe la comparaison en
-`OR` (avec `IS NULL` si besoin). Pour une expression, prévoir un index sur
-l'expression (`CREATE INDEX … ON products (LOWER(title))`).
+`OR` (avec `IS NULL` si besoin). `config.pagination.cursor.row_comparison`
+règle ce choix : `:auto` (défaut, comme décrit), `true` (comparaison de tuples
+partout où elle s'applique, MySQL compris) ou `false` (jamais). Pour une
+expression, prévoir un index sur l'expression
+(`CREATE INDEX … ON products (LOWER(title))`).
 
 ### Bornes des paramètres
 
@@ -438,6 +441,7 @@ ListingKit.configure do |config|
       c.secret  = nil            # nil : secret_key_base de l'application Rails
       c.encrypt = false          # true : jetons chiffrés (illisibles), pas seulement signés
       c.digest  = :sha256        # ou :sha384, :sha512
+      c.row_comparison = :auto   # comparaison de tuples : :auto (PostgreSQL/SQLite), true, false
     end
   end
 
@@ -528,7 +532,7 @@ n'est jamais installé chez les applications qui utilisent la gem.
 
 Les tests tournent sur SQLite (défaut), PostgreSQL et MySQL, les deux derniers
 via Docker. SimpleCov mesure la couverture de `lib/` (lignes et branches) et
-fait échouer la suite sous 99 % des lignes ou 98 % des branches ; le rapport
+fait échouer la suite sous 100 % des lignes ou des branches, sur chaque base ; le rapport
 est dans `coverage/index.html` (et en artefact de chaque job de CI) :
 
 ```bash

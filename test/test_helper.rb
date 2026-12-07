@@ -6,7 +6,7 @@ SimpleCov.start do
   enable_coverage :branch
   use_merging false # one result per run (database / Rails version), checked on its own
   add_filter "/test/"
-  minimum_coverage line: 99, branch: 98
+  minimum_coverage line: 100, branch: 100
   command_name "#{ENV.fetch("DB", "sqlite")} / Rails #{Gem.loaded_specs["activerecord"]&.version}"
 end
 

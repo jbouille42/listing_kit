@@ -15,4 +15,5 @@ Première version :
 - `listing_for` renvoie un `Result` utilisable comme collection ; `wrap` place
   la sortie d'un serializer d'enregistrements dans l'enveloppe.
 - Configuration globale par sections, serializer d'enveloppe remplaçable.
-- Rails 7.0 → 8.1, Ruby ≥ 3.2, testé sur SQLite, PostgreSQL et MySQL.
+- Rails 7.0 → 8.1, Ruby ≥ 3.2, testé sur SQLite, PostgreSQL et MySQL, avec une
+  couverture de 100 % (lignes et branches) sur chaque base.

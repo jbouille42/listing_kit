@@ -135,7 +135,9 @@ module ListingKit
       include ConfigSection
       DIGESTS = %i[sha256 sha384 sha512].freeze
 
-      attr_reader :total, :prev, :param, :encrypt, :digest
+      ROW_COMPARISON = [:auto, true, false].freeze
+
+      attr_reader :total, :prev, :param, :encrypt, :digest, :row_comparison
       boolean_setting :total, :prev, :encrypt
       symbol_setting :param
 
@@ -146,6 +148,17 @@ module ListingKit
         @secret = nil
         @encrypt = false # true: tokens encrypted (unreadable), not only signed
         @digest = :sha256 # HMAC digest for signatures and key derivation
+        # Keyset pages as (a, b) > (x, y) when applicable: :auto (PostgreSQL and
+        # SQLite, not MySQL, which does not index-scan it), true or false.
+        @row_comparison = :auto
+      end
+
+      def row_comparison=(value)
+        unless ROW_COMPARISON.include?(value)
+          raise ArgumentError, "row_comparison must be :auto, true or false, got #{value.inspect}"
+        end
+
+        @row_comparison = value
       end
 
       def digest=(value)

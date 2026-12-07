@@ -11,8 +11,8 @@ class ConfigurationTest < Minitest::Test
     p = config.pagination
     assert_equal [:offset, 20, 100, :page_size], [p.mode, p.page_size, p.max_page_size, p.page_size_param]
     assert_equal [false, :page_number], [p.offset.total, p.offset.page_number_param]
-    assert_equal [false, false, :cursor, false, :sha256],
-                 [p.cursor.total, p.cursor.prev, p.cursor.param, p.cursor.encrypt, p.cursor.digest]
+    assert_equal [false, false, :cursor, false, :sha256, :auto],
+                 [p.cursor.total, p.cursor.prev, p.cursor.param, p.cursor.encrypt, p.cursor.digest, p.cursor.row_comparison]
     assert_equal ListingKit::DefaultSerializer, config.serializer
   end
 

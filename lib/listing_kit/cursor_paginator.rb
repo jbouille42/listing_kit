@@ -14,6 +14,7 @@ module ListingKit
       @secret = ListingKit.config.pagination.cursor.secret
       @encrypt = ListingKit.config.pagination.cursor.encrypt
       @digest = ListingKit.config.pagination.cursor.digest
+      @row_comparison = ListingKit.config.pagination.cursor.row_comparison
       @cursor = decode(cursor)
     end
 
@@ -146,12 +147,17 @@ module ListingKit
       }.reduce { |a, b| a.or(b) } || Arel.sql("1 = 0")
     end
 
-    # MySQL does not turn row comparisons into index range scans (it scans and
-    # filters), so it keeps the OR form, which it does range-scan.
+    # Applicable when every term goes the same way and none can be NULL.
+    # :auto leaves MySQL out: it does not turn row comparisons into index range
+    # scans (it scans and filters), while it does range-scan the OR form.
     def row_comparable?(terms, values)
-      return false if @relation.klass.connection.adapter_name.match?(/mysql|trilogy/i)
-
-      terms.map(&:direction).uniq.size == 1 && values.none?(&:nil?) && terms.none? { |term| nulls_position(term) }
+      enabled =
+        case @row_comparison
+        when :auto then !@relation.klass.connection.adapter_name.match?(/mysql|trilogy/i)
+        else @row_comparison
+        end
+      enabled && terms.map(&:direction).uniq.size == 1 && values.none?(&:nil?) &&
+        terms.none? { |term| nulls_position(term) }
     end
 
     def row_comparison(terms, values)

@@ -117,7 +117,8 @@ pour `has_next_page`. Avec total : `COUNT` sans `order`, `page_count`.
   PostgreSQL NULL = plus grand, MySQL / SQLite = plus petit) ; ou comparaison
   de tuples `(t1, t2) > (v1, v2)` sur PostgreSQL et SQLite quand tous les
   termes sont des colonnes `NOT NULL` dans le même sens (MySQL n'en fait pas
-  un parcours d'index). Page précédente : comparaisons et ordre inversés.
+  un parcours d'index) ; réglable par `cursor.row_comparison` (`:auto`, `true`,
+  `false`). Page précédente : comparaisons et ordre inversés.
 - `LIMIT n+1` ; `prev_cursor` et total optionnels. Lignes supprimées : une page
   précédente incomplète renvoie la première page, une page suivante vide
   renvoie la dernière page.
@@ -136,7 +137,7 @@ clés pertinentes pour le mode et les options (`total_enabled`, `prev_enabled`).
 Sections `filtering` (param, undeclared), `sorting` (param, undeclared,
 default), `pagination` (mode, page_size, max_page_size, page_size_param ;
 `offset` : total, page_number_param ; `cursor` : total, prev, param, secret,
-encrypt, digest),
+encrypt, digest, row_comparison),
 plus `serializer`. `configure` valide la cohérence à la fin du bloc.
 
 ## Contraintes
@@ -145,7 +146,8 @@ plus `serializer`. `configure` valide la cohérence à la fin du bloc.
   (`>= 7.0, < 9`) ; rien d'autre, y compris côté bibliothèque standard
   (`base64` remplacé par `pack`).
 - Tests : Minitest, SQLite / PostgreSQL / MySQL (Docker en local, services en
-  CI), Rails 7.0 → 8.1, intégrations Pundit / Alba / Blueprinter.
+  CI), Rails 7.0 → 8.1, intégrations Pundit / Alba / Blueprinter ; couverture
+  SimpleCov exigée à 100 % (lignes et branches) sur chaque base.
 
 ## Historique des décisions (Johann)
 
@@ -172,3 +174,5 @@ plus `serializer`. `configure` valide la cohérence à la fin du bloc.
 14. Chiffrement optionnel des jetons curseur (`encrypt`), en plus de la
     signature par défaut, pour les tris sur des champs non affichés ; digest
     HMAC configurable (SHA-256 / 384 / 512).
+15. Couverture de tests mesurée (SimpleCov) et exigée à 100 % sur chaque base ;
+    comparaison de tuples rendue configurable pour tester chaque chemin partout.
