@@ -1,0 +1,29 @@
+# frozen_string_literal: true
+
+source "https://rubygems.org"
+
+gemspec path: ".."
+
+# Development and test only: the gem's runtime dependencies are in the gemspec
+# (activesupport, actionpack, activerecord).
+group :development, :test do
+  gem "actionpack", "~> 7.0.0"
+  gem "activerecord", "~> 7.0.0"
+  gem "minitest"
+  gem "rake"
+
+  # Databases
+  gem "pg"
+  gem "sqlite3", "~> 1.4"
+  gem "trilogy"
+  gem "activerecord-trilogy-adapter" # MySQL via trilogy before Rails 7.1
+
+  # Libraries used by the tests directly
+  gem "base64"
+  gem "rack-test"
+
+  # Integration tests with authorization and serialization libraries
+  gem "alba"
+  gem "blueprinter"
+  gem "pundit"
+end

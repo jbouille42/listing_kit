@@ -1,0 +1,6 @@
+/Gemfile.lock
+/gemfiles/*.lock
+/pkg/
+*.gem
+/.idea/
+/.superpowers/

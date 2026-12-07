@@ -1,0 +1,120 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  sqlite:
+    name: SQLite / Ruby ${{ matrix.ruby }} / Rails ${{ matrix.rails }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ruby: "3.2", rails: "7.0" }
+          - { ruby: "3.3", rails: "7.0" }
+          - { ruby: "3.2", rails: "7.1" }
+          - { ruby: "3.4", rails: "7.1" }
+          - { ruby: "3.2", rails: "7.2" }
+          - { ruby: "3.4", rails: "7.2" }
+          - { ruby: "3.2", rails: "8.0" }
+          - { ruby: "4.0", rails: "8.0" }
+          - { ruby: "3.2", rails: "8.1" }
+          - { ruby: "4.0", rails: "8.1" }
+    env:
+      BUNDLE_GEMFILE: gemfiles/rails_${{ matrix.rails }}.gemfile
+      DB: sqlite
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+      - run: bundle exec rake test
+
+  postgresql:
+    name: PostgreSQL / Ruby ${{ matrix.ruby }} / Rails ${{ matrix.rails }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ruby: "3.2", rails: "7.0" }
+          - { ruby: "3.2", rails: "7.1" }
+          - { ruby: "3.2", rails: "7.2" }
+          - { ruby: "3.2", rails: "8.0" }
+          - { ruby: "3.2", rails: "8.1" }
+          - { ruby: "3.3", rails: "7.0" }
+          - { ruby: "3.4", rails: "7.1" }
+          - { ruby: "3.4", rails: "7.2" }
+          - { ruby: "4.0", rails: "8.0" }
+          - { ruby: "4.0", rails: "8.1" }
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: listing_kit
+          POSTGRES_PASSWORD: listing_kit
+          POSTGRES_DB: listing_kit_test
+        ports: ["5433:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      BUNDLE_GEMFILE: gemfiles/rails_${{ matrix.rails }}.gemfile
+      DB: postgresql
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+      - run: bundle exec rake test
+
+  mysql:
+    name: MySQL / Ruby ${{ matrix.ruby }} / Rails ${{ matrix.rails }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ruby: "3.2", rails: "7.0" }
+          - { ruby: "3.2", rails: "7.1" }
+          - { ruby: "3.2", rails: "7.2" }
+          - { ruby: "3.2", rails: "8.0" }
+          - { ruby: "3.2", rails: "8.1" }
+          - { ruby: "3.3", rails: "7.0" }
+          - { ruby: "3.4", rails: "7.1" }
+          - { ruby: "3.4", rails: "7.2" }
+          - { ruby: "4.0", rails: "8.0" }
+          - { ruby: "4.0", rails: "8.1" }
+    services:
+      mysql:
+        image: mysql:9
+        env:
+          MYSQL_ROOT_PASSWORD: listing_kit
+          MYSQL_DATABASE: listing_kit_test
+          MYSQL_USER: listing_kit
+          MYSQL_PASSWORD: listing_kit
+        ports: ["3307:3306"]
+        options: --health-cmd "mysqladmin ping -h 127.0.0.1" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      BUNDLE_GEMFILE: gemfiles/rails_${{ matrix.rails }}.gemfile
+      DB: mysql
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+      - run: bundle exec rake test
+
+  package:
+    name: gem build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+      - run: gem build listing_kit.gemspec

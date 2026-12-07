@@ -1,0 +1,21 @@
+# Test databases: docker compose up -d
+services:
+  postgres:
+    image: postgres:18
+    container_name: listing_kit_postgres
+    environment:
+      POSTGRES_USER: listing_kit
+      POSTGRES_PASSWORD: listing_kit
+      POSTGRES_DB: listing_kit_test
+    ports:
+      - "5433:5432"
+  mysql:
+    image: mysql:9
+    container_name: listing_kit_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: listing_kit
+      MYSQL_DATABASE: listing_kit_test
+      MYSQL_USER: listing_kit
+      MYSQL_PASSWORD: listing_kit
+    ports:
+      - "3307:3306"
